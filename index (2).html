@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171321">
+<title>Malerei｜茶繪小屋</title>
+<style>
+:root{color-scheme:dark;--bg:#171321;--panel:#211b30;--panel2:#2b2340;--line:#403454;--text:#f4efff;--muted:#b8abc9;--accent:#b995ff;--accent2:#e2d2ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302342 0,#171321 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}
+header{height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff14;background:#171321dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.3px}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#d7baff,#7955b5);display:grid;place-items:center;color:#21152f;font-size:20px}
+.sub{color:var(--muted);font-size:12px;font-weight:500}.header-actions{display:flex;gap:8px}
+button,.file-label{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font:inherit;cursor:pointer;transition:.15s}
+button:hover,.file-label:hover{border-color:var(--accent);background:#3a2d52}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:#21152f;font-weight:750}.primary:hover{background:var(--accent2)}
+main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}
+.panel{background:#211b30eF;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 36px #0002}
+.panel h2{font-size:13px;color:var(--muted);margin:0 0 12px;letter-spacing:1px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool{padding:11px 6px}.tool.active{background:#4b376a;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.control{margin-top:18px}.control label{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--accent)}input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:4px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.swatch{width:25px;height:25px;padding:0;border-radius:50%;border:2px solid #ffffff44}
+.workspace{min-width:0;display:flex;flex-direction:column;gap:12px}.canvas-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}.canvas-shell{padding:10px;background:#211b30;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0003}
+.canvas-wrap{position:relative;width:100%;height:min(68vh,760px);min-height:360px;background:#fff;border-radius:9px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.hint{color:var(--muted);font-size:12px;text-align:center}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.notice{border:1px solid #8064aa;background:#332747;border-radius:12px;padding:11px 13px;color:#e7dcf8;font-size:12px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:10px;gap:10px}.tools{grid-template-columns:repeat(4,1fr)}.tool{font-size:12px;padding:9px 3px}.panel{padding:11px}.control-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.canvas-wrap{height:58vh;min-height:300px}.canvas-top{font-size:12px}header{height:58px;padding:0 11px}.sub{display:none}.header-actions button{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✿</div><div>Malerei<div class="sub">茶繪小屋 · 第一階段試作版</div></div></div>
+ <div class="header-actions"><button id="undoTop" title="復原">↶</button><button class="primary" id="saveTop">下載 PNG</button></div>
+</header>
+<main>
+ <aside class="panel">
+  <h2>TOOLS · 工具</h2>
+  <div class="tools">
+   <button class="tool active" data-tool="pen">✎<br>畫筆</button>
+   <button class="tool" data-tool="eraser">◌<br>橡皮擦</button>
+   <button class="tool" data-tool="line">／<br>直線</button>
+   <button class="tool" data-tool="clear">⌫<br>清空</button>
+  </div>
+  <div class="control"><label for="color">筆刷顏色</label><input id="color" type="color" value="#30213f"><div class="swatches" id="swatches"></div></div>
+  <div class="control"><label for="size"><span>筆刷大小</span><strong id="sizeValue">6 px</strong></label><input id="size" type="range" min="1" max="48" value="6"></div>
+  <div class="control"><label for="opacity"><span>不透明度</span><strong id="opacityValue">100%</strong></label><input id="opacity" type="range" min="10" max="100" value="100"></div>
+  <div class="control"><label>畫布底色</label><div class="tools"><button id="whiteBg">白色</button><button id="creamBg">奶油</button></div></div>
+  <div class="control"><button id="undo" style="width:100%">↶ 復原上一筆</button></div>
+ </aside>
+ <section class="workspace">
+  <div class="canvas-top"><span>☁ 私人茶繪練習桌</span><span id="status">準備好了，開始畫畫吧！</span></div>
+  <div class="canvas-shell"><div class="canvas-wrap"><canvas id="board" aria-label="繪圖畫布"></canvas></div></div>
+  <div class="bottom"><span class="hint">手機可直接用手指繪圖 · 電腦可使用滑鼠或繪圖板</span><button class="primary" id="save">⇩ 下載作品 PNG</button></div>
+  <div class="notice">目前是第一階段的單人原型：畫筆、橡皮擦、直線、復原、底色與 PNG 匯出已可使用。多人同步及私人邀請房間會在第二階段加入。</div>
+ </section>
+</main>
+<script>
+const canvas=document.querySelector('#board'),ctx=canvas.getContext('2d');
+const color=document.querySelector('#color'),size=document.querySelector('#size'),opacity=document.querySelector('#opacity');
+const statusEl=document.querySelector('#status');
+let tool='pen',drawing=false,start=null,last=null,history=[],snapshot=null,bg='#ffffff';
+const palette=['#30213f','#7b55aa','#b995ff','#e7a7c8','#e7b66c','#5b8c85','#222222','#ffffff'];
+const swatches=document.querySelector('#swatches');
+palette.forEach(c=>{const b=document.createElement('button');b.className='swatch';b.style.background=c;b.title=c;b.addEventListener('click',()=>color.value=c);swatches.append(b)});
+function dimensions(){const r=canvas.getBoundingClientRect();return {w:r.width,h:r.height}}
+function resize(){const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;if(old.width&&old.height)old.getContext('2d').drawImage(canvas,0,0);const d=dimensions(),ratio=Math.max(1,window.devicePixelRatio||1);canvas.width=Math.round(d.w*ratio);canvas.height=Math.round(d.h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,d.w,d.h);if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,d.w,d.h)}
+function saveHistory(){history.push(canvas.toDataURL());if(history.length>40)history.shift()}
+function restore(url){const im=new Image();im.onload=()=>{const d=dimensions();ctx.clearRect(0,0,d.w,d.h);ctx.drawImage(im,0,0,d.w,d.h)};im.src=url}
+function undo(){if(history.length)restore(history.pop());statusEl.textContent='已復原'}
+function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function style(){ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Number(size.value);ctx.globalAlpha=Number(opacity.value)/100;ctx.strokeStyle=tool==='eraser'?bg:color.value}
+canvas.addEventListener('pointerdown',e=>{if(tool==='clear'){saveHistory();const d=dimensions();ctx.fillStyle=bg;ctx.fillRect(0,0,d.w,d.h);tool='pen';setActive();return}e.preventDefault();canvas.setPointerCapture(e.pointerId);saveHistory();drawing=true;start=point(e);last=start;snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);if(tool==='pen'||tool==='eraser'){style();ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(start.x+.1,start.y+.1);ctx.stroke();ctx.globalAlpha=1}});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);if(tool==='line'){ctx.putImageData(snapshot,0,0);const ratio=Math.max(1,window.devicePixelRatio||1);ctx.save();ctx.setTransform(ratio,0,0,ratio,0,0);style();ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore()}else{style();ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1}last=p});
+function finish(){if(!drawing)return;drawing=false;ctx.globalAlpha=1;statusEl.textContent='這一筆完成 ✨'}
+canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+function setActive(){document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool))}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tool==='clear'){tool='clear'}else tool=b.dataset.tool;setActive();statusEl.textContent='已選擇'+b.textContent.replace(/\s/g,'')}));
+function setBg(c){bg=c;saveHistory();const d=dimensions();ctx.fillStyle=bg;ctx.fillRect(0,0,d.w,d.h);statusEl.textContent='已更換底色'}
+document.querySelector('#whiteBg').onclick=()=>setBg('#ffffff');document.querySelector('#creamBg').onclick=()=>setBg('#fff8ed');
+function download(){const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const o=out.getContext('2d');o.fillStyle=bg;o.fillRect(0,0,out.width,out.height);o.drawImage(canvas,0,0);const a=document.createElement('a');a.download='malerei-'+new Date().toISOString().slice(0,10)+'.png';a.href=out.toDataURL('image/png');a.click()}
+document.querySelector('#undo').onclick=undo;document.querySelector('#undoTop').onclick=undo;document.querySelector('#save').onclick=download;document.querySelector('#saveTop').onclick=download;
+size.oninput=()=>document.querySelector('#sizeValue').textContent=size.value+' px';opacity.oninput=()=>document.querySelector('#opacityValue').textContent=opacity.value+'%';
+new ResizeObserver(()=>resize()).observe(canvas.parentElement);resize();
+</script>
+</body>
+</html>
