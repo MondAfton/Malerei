@@ -1,0 +1,161 @@
+?
+    ?k?  ?                  颽  ? % S SK Jr  S SKrS SKrS SKrS SKrS SKJ r Jr  S SK	J
+r
+  S SK
+JrJ
+r
+JrJr  S SKJr  S S KJrJr  \" SS	S
+9r\R-                  \S
+/S/ S
+QS
+/S9  SrSrSrSrSrSrSr0 rS\S'   \  " S S5      5       r S/S jr!S r" " S S\5      r# " S S\5      r$\RK                  S 5      S! 5       r&\RK                  S"5      S# 5       r'\RK                  S$5      S% 5       r(\RS                  S$5      S0S& j5       r*\RS                  S'5      S1S( j5       r+\RS                  S)5      S2S* j5       r,S3S4S+ jjr-S5S, jr.\R_                  S-5      S6S. j5       r0g)7?    )?annotationsN)?dataclass?field)?Any)?FastAPI?WebSocket?WebSocketDisconnect?HTTPException)?CORSMiddleware)?BaseModel?FieldzMalerei Realtime API?4.0.0)?title?version?*F)?GET?POST?OPTIONS)?allow_origins?allow_credentials?allow_methods?allow_headersi`T  澬   ?   ?   ?   i?  i`霐 zdict[str, 'Room']?roomsc                  鶊   ? \ rS rSr% S\S'   S\S'   S\S'   S\S '   \" \R                  S9r S	\S
+'   \" \S9r	S
+\S'   \" \
+S9r
+S
+\S'   \" \
+S9rS
+\S'   \" \
+R                  S9rS\S'   S rSrg)?Room?   ?str?id?code?name?bool?public)?default_factory?float?createdzdict[WebSocket, dict[str, str]]?clientszlist[dict[str, Any]]?layers?eventszasyncio.Lock?lockc                 ?   ? U R                   U R                  [        U R                  5      [        [
+        U R                  5      S.$ )N)r"   r$   ?people?capacityr)   ) r"   r$   ?lenr*   ?MAX_PEOPLE?intr)   )?selfs    ?/mnt/data/Malerei-public/backend/main.py?public_info?Room.public_info   sG    ???配暄悠?氡匜粑[偑q唰?  AE?  AM?  AM?  }N?  #O?  O?    ? N)?__name__?__module__?__qualname__?__firstlineno__?__annotations__r   ?timer)   ?dictr*   ?listr+   r,   ?asyncio?Lockr-   r6   ?__static_attributes__r9   r8   r5   r   r      sq   ? ?
+????耇U脢Z垼Z?[汾託?[?/??EG?)?E?$訊?:F??:?$訊?:F??:?沁烊呶?9D??9? Or8   r   c                霬   ? SR                  S [        U 5      R                  5        5       5      n U S U =(       d    U$ )N? c              3  蹪   #   ? U  H  oR                  5       (       d  M  Uv ?  M  
+   g 7f?N)?isprintable)?.0?chs     r5   ?<genexpr>?clean_text.<locals>.<genexpr>   s   ?  ?F?1?愆崗?E???1鑸   ?'?')?joinr!   ?strip)?value?limit?fallbacks      r5   ?clean_textrS      s4    ????F??/?/?1?F?FE?????$?$r8   c                 齘   ? [         R                   " 5       n [        [        R                   5       5       HF  u  pUR                  (       a  M  XR
+                  -
+  [        :?  d  M0  [        R                  US 5        MH  
+   g rH   )r?   rA   r   ?itemsr*   r)   ?ROOM_TTL?pop)?now?rid?rs      r5   ?cleanupr[      sG    ????C??$???????3帽慍崩群??H? %r8   c                  蹻   ? \ rS rSr% \" S\S9rS\ S'   \" S\S9r	S\ S'   S r
+S\ S	'   S
+r
+g
+)?CreateRoom?   ?   ??min_length?max_lengthr!   ?nicknamer$   Tr%   r&   r9   N)r:   r;   r<   r=   r
+   ?MAX_NAMErc   r>   ?MAX_ROOM_NAMEr$   r&   rD   r9   r8   r5   r]   r]       s.   ? ??肝?8H?8???9D??9?F??r8   r]   c                  ?   ? \ rS rSr% \" SSS9rS\S'   S r g)	?JoinRoomr   ?   r   r`   r!   r#   r9   N)r:   r;   r<   r=   r
+   r#   r>   rD   r9   r8   r5   rg   rg   $   s   ? ‧討??E???Er8   rg   ?/c               ?  ?   #   ? SSSS.$ 7f)N?ok?Malereir   )?status?appr   r9   r9   r8   r5   ?rootro   &   s   ?  ?'甬??J?J鑸   ?	z /healthc               ?  ?   #   ? SS[        [        5      S.$ 7f)Nrk   r   )rm   r   r   )r1   r   r9   r8   r5   ?healthrq   (   s   ?  ?)蚣饅?餽?O?O鑸   ?z
+/api/roomsc               ?  騥   #   ? [        5         S[        R                  5        V s/ s H%  o R                  (       d  M  U R	                  5       PM'  
+   sn 0$ s  sn f 7f)Nr   )r[   r   ?valuesr&   r6   )rZ   s    r5   ?list_roomsrt   *   s8   ?  ?
+?????T?蚊?????????T?U?U麤T鑸   ?A?A?A?	Ac           	   ?  騞  #   ? [        5         [        [        5      [        :?  a  [	        SS5      e[
+        R                  " S5      R                  SS5      R                  SS5      S S  nSR                  S [        S	5       5       5      n[        X[        U R                  [        S
+5      U R                  5      nU[        U'   XUR                  UR                  S
+.$ 7f)Ni?  u-   ?桀??輸??賊?撌脫遛嚗?蝔??岫?	   ?-rF   ?_r   c              3  ?   #   ? U  H:  n[         R                  " [        R                  [        R                  -   5      v ?  M<  
+   g 7frH   )?secrets?choice?string?ascii_uppercase?digits)rJ   rx   s     r5   rL   ?create_room.<locals>.<genexpr>2   s+   ?  ?X吪??????6?6扉榔惦?D?E?E吪鑸   A?   u   ?芸???room_idr#   r$   r&   )r[   r1   r   ?MAX_ROOMSr
+   rz   ?token_urlsafe?replacerN   ?ranger   rS   r$   re   r&   )?datarY   r#   ?rooms       r5   ?create_roomr?   -   s?   ?  ?
+?
+???刀??e?f?f???? ?(?(?沖?0?8?8?祺?@???EC?
+???X徂耷V忞?X?XD?
+???映?K?L枮夬?YD???汽玆坡????L?L鑸   Cz /api/rooms/{room_id}/public-joinc              ?  ?  #   ? [         R                  U 5      nU(       a  UR                  (       d  [         SS5      e[	        UR
+                  5      [        :?  a  [         SS5      eUR                  UR                  UR                  SS.$ 7f) N?  u   ?曆??啣???  u   ?輸??桀?撌脫遛?r?   )
+r   ?getr&   r
+   r1   r*   r2   r"   r#   r$   )r?   rZ   s     r5   ?public_joinr?   6   sa   ?  ?
+??A?刀??P?Q?Q?
+????!?酒?R?S?S?????????E?E鑸   B
+z/api/rooms/joinc              ?  轒  #   ? U R                   R                  5       R                  5       n[        R	                  5        HZ  n[
+        R                  " UR                   U5      (       d  M+  UR                  UR                   UR                  UR                  S.s  $ 
+   [        SS5      e7f)Nr?   r?   u3   ?曆??圈?隢Ⅳ嚗??賢歇????
+r#   rO   ?upperr   rs   rz   ?compare_digestr"   r$   r&   r
+   )r?   r#   rZ   s      r5   ?join_by_coder?   <   sw   ?  ?
+?????? ? ?"D????!?!?????.?.???殄仜胐]莍b娖b苾m莛t峬t?u?u? ???Q?R?R鑸   $B)??B)c              ?  轓  #   ? / n[        U R                  R                  5       5       H6  u  pVXRL a  M
+  U(       a
+  US   U:w  a  M  UR                   U5      I S h  v?N   M8  
+   U H  oPR                  R
+                  US 5        M   
+   g  N-! [          a    UR
+                  U5         M  f = f7f)N?client_id) rA   r*   rU   ?send_json?Exception?appendrW   ) r?   ?event?exclude?owner_only?dead?sock?metas           r5   ?send_eventr?   C   s?   ?  ?
+D?????,?,?.?/???????+汶?7??????(?(?(? 0? ??&?&求?1?? )鸂?+????+?+<   B+?B	?B ?B	?)B+?B	?B(?B+?B(?B+c                酀   ? U R                  S5      S:X  a  U R                  S5      U:w  a  g U $ )N?scope?personal?owner)r?   )?layerr?   s     r5   ?public_layerr?   L   s+    ?????%???蚣?<綑?G羾T?Lr8   z
+/ws/{room_id}c              ?  趫  ^!^"#   ? [         R                  U5      nU(       aB  [        R                  " UR                  UR
+                  5       R
+                  5       5      (       d  U R                  SSS9I S h  v?N   g [        U[        S5      n[        USS5      n U R                  5       I S h  v?N   UR                   IS h  v?N   [        UR                  5      [        :?  aL  U R                  S S[         S	3S
+.5      I S h  v?N   U R                  S
+S9I S h  v?N   S S S 5      IS h  v?N   g XgS
+.UR                  U '   UR                    Vs/ s H  n[#        X?      c  M  UPM  
+   n	nU R                  SX                  R%                  5        Vs/ s H   o   PM	  
+   snUR'                  5       S.5      I S h  v?N   [)        USUR                  R%                  5        Vs/ s H   o   PM	  
+   snS.U S9I S h  v?N   S S S 5      IS h  v?N     U R+                  5       I S h  v?N o析                  S5      n
+[-        U
+[.        5      (       d  M@  U
+S:X  Ga  U
+R                  S5      n[-        U[.        5      (       d  Mo  UR                  S5      S:X  a  SOSn
+0 S[        UR                  SS5      SS5      _S[        UR                  SS5      SS5      _SU
+_S U
+S:X  a  U OS_S!S"_S#S$_S%S_S&S'_S(S'_S)S*_S+S*_S,S-_S.S*_S/S-_S0S-_S1S _m!T!S   (       a$  [1        U!4S2 jUR                    5       5      (       a  GM)  UR                   R3                  T!5        ST!S3.n[)        X^U
+S:X  a  U OS S49I S h  v?N   G OU
+S5:X  Ga?  [5        U
+R                  S6S5      5      m"U
+R                  S75      n[7        U"4S8 jUR                    5       S 5      m!T!(       a  [-        U[.        5      (       d  GM?  T!S   S:X  a  T!S    U :w  a  GM?  1 S9knUR9                  5        VVs0 s H  u  nnUU;   d  M  UU_M  
+   nnnSU;   a  [        US   SS5      US'   S!U;   a%  [;        S*[=        S-[?        US!   5      5      5      US!'   S#U;   a  US#   S:;  a  S$US#'   S; H4  u  nnnUU;   d  M  [;        U[=        U[?        UU   5      5      5      UU'   M6  
+   S< H  nUU;   d  M
+  [A        UU   5      UU'   M  
+   S= H$  nUU;   d  M
+  [?        UU   5      S*:  a  S>OS-UU'   M&  
+   T!RC                  U5        [)        US5T"US?.T!S   S:X  a  T!S    OS S49I S h  v?N   GOFU
+S@:X  a?  [5        U
+R                  S6S5      5      m"[7        U"4SA jUR                    5       S 5      m!T!(       a  T!S   S:X  a  T!S    U :w  a  GM?  UR                   RE                  T!5        [)        US@T"SB.T!S   S:X  a  T!S    OS S49I S h  v?N   GO沃
+SC:X  Ga  U
+R                  SD/ 5      n[-        U[F        5      (       d  GM  UR                    Vs/ s H  o   S:X  d
+  US    U :X  d  M  UPM  
+   nnU Vs0 s H  o   U_M
+  
+   nnU Vs/ s H  o;   d  M
+  UU   PM  
+   nnUU VVs/ s H#  o   U Vs1 s H  nUS   iM
+  
+   sn;  d  M!  UPM%  
+   snn-
+  nUR                    Vs/ s H  o;  d  M
+  UPM  
+   nnUU-   Ul        SCU Vs/ s H   o   PM	  
+   snSE.n[)        X^5      I S h  v?N   GO
+SF:X  Ga?  [5        U
+R                  S6S5      5      m"[7        U"4SG jUR                    5       S 5      m!T!(       a(  T!R                  S(5      (       d  T!S   S:X  a  T!S    U :w  a  GMg  U
+R                  SH/ 5      n[-        U[F        5      (       a  U(       a  [        U5      SI:?  a  GM?  SFT"U[5        U
+R                  SJSK5      5      S SL [;        S-[=        S[?        U
+R                  SMSN5      5      5      5      U
+R                  SO5      SP:X  a  SPOSQU
+R                  SR5      SS;   a  U
+R                  SR5      OST/ SU.nSnU HY  n[?        US)   5      n[?        US+   5      n S*Us=::  a  S-::  a  O  OS*U s=::  a  S-::  d  O  S'n  OUSH   R3                  UU SV.5        M[  
+   U(       d  GM?  URN                  R3                  U5        [)        UUT!S   S:X  a  T!S    OS S49I S h  v?N   GO
+SW:X  a?  [5        U
+R                  S6S5      5      m"U
+R                  S1S5      n[7        U"4SX jUR                    5       S 5      m!T!(       a  T!S   S:X  a  T!S    U :w  a  G MP  [-        U[4        5      (       a)  [        U5      [P        :?  d  URS                  SY5      (       d  G M?  UT!S1'   [)        USWT"USZ.T!S   S:X  a  T!S    OS S49I S h  v?N   O銳
+S[:X  a?  [5        U
+R                  S6S5      5      m"[7        U"4S\ jUR                    5       S 5      m!T!(       a(  T!R                  S(5      (       d  T!S   S:X  a  T!S    U :w  a  GM/  S T!S1'   [)        US[T"SB.T!S   S:X  a  T!S    OS S49I S h  v?N   O!U
+S]:X  a  U R                  SS^05      I S h  v?N   GM|   G
+N G	N? G	N? G	N? G	N? G	Nus  snf s  snf  GN繟  snf  GN? GN? , IS h  v?N  (       d  f       GN? f GN? G Ngs  snnf  GN? GNs  snf s  snf s  snf s  snf s  snnf s  snf s  snf  GN! [H        [J        [L        4  a    S'n   GM~  f = f GNA GNh N? N? [T          a     O[V          a     Of = fUR                   IS h  v?N    UR                  RY                  U S 5        [)        USUR                  R%                  5        Vs/ s H   o   PM	  
+   Os  snf snS.5      I S h  v?N    S S S 5      IS h  v?N    g ! , IS h  v?N  (       d  f       g = f! UR                   IS h  v?N    UR                  RY                  U S 5        [)        USUR                  R%                  5        Vs/ s H   o   PM	  
+   Os  snf snS.5      I S h  v?N    S S S 5      IS h  v?N    f ! , IS h  v?N  (       d  f       f = f= f7f)_Ni4  zRoom not found)r#   ?reasonu   閮芸恥壆   ?guest?erroru   ?輸?撌脫遛嚗?憭?u
+    鈭綽????type?messageiM  )r#   )rc   r?   ?initrc   )r?   r+   ?usersr?   r?   )r?   r?   )r?   Tr?   ?layer_addr?   r?   r?   ?sharedr"   rF   r$   ?   u   ?惜r?   ?opacityg      ??blend?source-over?visible?alphaLockF?locked?xr   ?y?scaler_   ?rotation?flipX?flipYr?   c              3  ?   >#   ? U  H  oS    TS    :H  v ?  M  
+   g7f?r"   Nr9   )rJ   r?   r?   s     r5   rL   ?websocket_room.<locals>.<genexpr>g   s   鼞  ?T??求?????>?鑸   ?)r?   r?   )r?   ?layer_update?layer_id?patchc              3  ?   >#   ? U  H  oS    T:X  d  M
+  Uv ?  M  
+   g7fr?   r9   ?rJ   r?   ?lids     r5   rL   r?   l   s   鼞  ?C┐??庵群彬┐╫   ??>   r?   r?   r$   r?   r?   r?   r?   r?   r?   r?   r?   r?   >	   ?darken?screen?lighten?overlay?multiply?difference?soft-light?color-dodger?   ))r?   ?嶮   )r?   r?   r?   )r?   g?????   )r?   iL暾   )r?   r?   r?   )r?   r?   ?)r?   r?   r?   ?layer_deletec              3  ?   >#   ? U  H  oS    T:X  d  M
+  Uv ?  M  
+   g7fr?   r9   r?   s     r5   rL   r?   |   ?   鼞  ?e?錦胈^埁_胊d埁d瘸鈴?鑴?   )r?   r?   ?layer_order?order)r?   r?   ?strokec              3  ?   >#   ? U  H  oS    T:X  d  M
+  Uv ?  M  
+   g7fr?   r9   r?   s     r5   rL   r?   ?   r?   r?   ?pointsi?  ?colorz #24202d?   ?sizerh   ?tool?eraser?pen?brush>   ?round?spray?marker?pencil?highlighterr?   )r?   r?   ?userr?   r?   r?   r?   r?   )r?   r?   ?layer_snapshotc              3  ?   >#   ? U  H  oS    T:X  d  M
+  Uv ?  M  
+   g7fr?   r9   r?   s     r5   rL   r?   ?   s$   鼞  胘~涀m胅^苫w崀x茌}崀}舲X垹X涀m鑴?   zdata:image/png;base64,)r?   r?   r?   ?clear_layerc              3  ?   >#   ? U  H  oS    T:X  d  M
+  Uv ?  M  
+   g7fr?   r9   r?   s     r5   rL   r?   ?   r?   r?   ?ping?pong)-r   r?   rz   r?   r#   rO   r?   ?closerS   rd   ?acceptr-   r1   r*   r2   r?   r+   r?   rs   r6   r?   ?receive_json?isinstancer@   ?anyr?   r!   ?nextrU   ?max?minr(   r%   ?update?removerA   ?TypeError?KeyError?ValueErrorr,   ?MAX_IMAGE_CHARS?startswithr	   r?   rW   )#?wsr?   r#   rc   r?   r?   ?nick?cidr?   r?   r?   ?kind?rawr?   r?   r?   ?allowed?k?v?clean?lo?hir?   ?movable?byid?arranged?z?otherr?   ?safe?valid?ptr?   r?   r?   s#                                    @@r5   ?websocket_roomr  P   sj
+  ╞  ?????D??-?-牡疳姆?????J?J?L?M?M??8?9?9?9???/D廁???U???????????(????Q偋\耇]胅g?h?i?j?j?j茺t莈z峹z?  AE茺z?  sF?  mF?  mF? ? &*?:????? ?K???>???K???莨g娙g莨n娙n倕p笏q浟p胘W鮑鵡娙p哸q苵}?  zJ?  zJ?  zL?  M?  N?  	N?  	N??氡匜脕a垺a偡c?d浭c??揆垺c?d?e茇p?q?q?q? ?Jk?????(?(矩官???????(?(??? ??%??!?千?+?+坩?'佈：沁?4迴?@髭?? F囪﹁系蚪?7???>?  F肆瀰耇T脢X垼X胑_胜b紝c胏f胍o笎p?  F苕x苵~?  F?  @G?  OT?  V`?  O`?  HK?  fn?  F?  ox?  y|?  F?  }D?  ER?  F?  S\?  ]a?  F?  bm?  ns?  F?  t|?  }B?  F?  CF?  GH?  F?  IL?  MN?  F?  OV?  WX?  F?  Yc?  de?  F?  fm?  no?  F?  pw?  xy?  F?  z@?  AE?  F??勺?T????T?T?T浧^????"?"??)??S?? ?粳頹?O御耷Y?Z?Z?Z??%?????步?/?0??????I???C坊┐?C錮?I??入罕幅?:?:慵?????-?????E獷?|??+吻︻孑?D▌?郝矮悴?《??D???萬?鉛??W?﹐???%?睪嬈?騖?羾Y埌Z笈[?\?]沆?7??#?狂??  ?g?  )g?  xE?  in?  ov?  iw?c??拴??郢??餚???J?K????  d?9?挑?郝?俏???? :?*???筠????C咕????? +????#?辱?胅`舡n?o?  NS?  T[?  N\?  ^h?  Nh?  |A?  BI?  |J?  nr?  ,s?  &s?  &s??%?????步?/?0???e????e胦j?k??????;?髻?羾S笄S浧^????"?"??)?睥?胉f哻g?  FK?  LS?  FT?  V`?  F`苫x?  zA?  tB?  fj?  2k?  ,k?  ,k??$??*??!???-?-泛?(免℉?[℉訖?腱?G??胇Z??…??[?0?1?????1仨?a佘?胐`垹`蓄禁?增仨??a???^??訊?垿\笅]涆\?鞘?垿\哷]?]??^?^??&???B???A???B?!????+縿?O檮?配幃縿?O?P?? ??,?,?,???????步?/?0???e????e胦j?k???????3?3?經???R胇\胅d垹e胍j紟j烝u????,??!???.?.逵?閻??涍Y?%?睥?柆厹胘]胣g粈h粄i芔m苙m粁n唴y茌{唰?  AC?  DI?  JN?  JR?  JR?  SY?  Z[?  J\?  D]?  }^?  w_?  sw?  s{?  s{?  |B?  sC?  EM?  sM?  go?  SX?  vz?  v~?  v~?  F?  vG?  K|?  v|?  ae?  ai?  ai?  jq?  ar?  BI?  SU?  V???? ? ????柿?軏?兗??????汨?????????)?)秀討??8? !? ????"?"??(? ???胠b笒b送矮爽臿l?m?m?m??'?'?????步?/?0?辱搬庾肆駭?I?偓U偍~胕f莁m涀m紓~?  @D?  RE??????;?髻?羾S笄S浧^?!?勺?*?*柚?則??F洴圢胅u脕v垺v?  yA?!???蚤竑Q胅`臿k?l?  KP?  QX?  KY?  [e?  Ke苲}?  F?  yG?  ko?  *p?  $p?  $p??$?????步?/?0???e????e胦j?k???????3?3?經???R胇\胅d垹e胍j紟j烝u?"???訊?胂^?_?  ~C?  DK?  ~L?  NX?  ~X苙p苕x烓y?  ^b?  +c?  %c?  %c??吭﹏????B?B?B攎 ? 	:???j?  mF? ╟ L恒Cq?  	N恒6d?q?  )? [╫ E? &s? ,k╟
+ \恒1麤<a恒B]齾^恒B╣4O?,欚 &士津?:?N?睨??N
+ n? $p? %c?B鸂
+?$????????????%??耎V舑^垸^舑e垸e偋g?h淯g稔?淯g齉:h?i?j?j?j? ??????4????????%??耎V舑^垸^舑e垸e偋g?h淯g稔?淯g齉:h?i?j?j?j? ?????sN  2r%?j?6r%?j?r%?j?r%?=j:?j?j:?j?j:?
+r%?j?r%?j:?j"?j"?*j:?j'?j:?j,?'j:?j/?
+j:?j4?j:?
+r%?j7?r%?l8 ?k?E	l8 ?k?B$l8 ?
+k? k?A(l8 ?2l8 ?l8 ?Al8 ? k!?Bl8 ?k$?Al8 ?k'?k'?l8 ?k,?l8 ?	k1?	k1?l8 ?
+k;?k6?k;?k;?l8 ?	l?l?l8 ?l?l8 ?l
+? El8 ?l?A?l8 ?l.?Cl8 ?l1?Bl8 ?l4?!l8 ?l6? l8 ?r%?r%?r%?j:?j:?r%?
+j:?j:?r%?k ? k?k ?r%?l8 ?l8 ? l8 ?l8 ?l8 ?k;?l8 ?l+?l8 ?l+?l8 ?l8 ?l8 ?l8 ?
+m?o: ?	m?o: ?m?o: ?r%?m&?r%?A o ?n7?o ?o
+?o ?
+r%?o?r%?o7 ?o)?o7 ? r%?r"?p
+?r"?A r ?q?r ?q3
+?r ?
+r"?r?r"?r
+?r?r
+? r"?r%)rP   r!   rQ   r3   rR   r!   ?returnr!   )r?   r]   )r?   r!   )r?   rg   )NN)r?   r   r?   ?dict[str, Any]r?   zWebSocket | Noner?   z
+str | None)r?   r  r?   r!   )
+r?   r   r?   r!   r#   r!   rc   r!   r?   r!   )1?__future__r   rB   rz   r|   r?   ?dataclassesr   r   ?typingr   ?fastapir    r   r	   r
+   ?fastapi.middleware.corsr
+   ?pydanticr   r
+   rn   ?add_middlewarerV   r?   r2   rd   re   ?MAX_EVENTSr?   r   r>   r   rS   r[   r]   rg   r?   ro   rq   rt   ?postr?   r?   r?   r?   r?   ?websocketr  r9   r8   r5   ?<module>r     s?  ?? "? %? %? (? ? J? J? 2? %?
+?*蚣?<? ? ? ????浨w?  IL?  HM? ?  N??步????窟胈^茀y胜o??? ?
+?O? O? 
+?O?%?I??? ? F? E?????? J? ? J?????? O? ? O??????V? ?V?????? M? ? M? ???,?-?F? .?F? ?????S? ?S? 2?? ?????Wk?  ?Wkr8   
