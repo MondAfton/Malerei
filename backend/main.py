@@ -7,7 +7,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(title='Malerei Realtime API', version='3.0.0')
+app = FastAPI(title='Malerei Realtime API', version='3.1.0')
 app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=False, allow_methods=['GET','POST','OPTIONS'], allow_headers=['*'])
 
 ROOM_TTL = 6 * 60 * 60
@@ -126,7 +126,7 @@ async def websocket_room(ws: WebSocket, room_id: str, code: str, nickname: str):
             if kind == 'stroke':
                 points = data.get('points', [])
                 if not isinstance(points, list) or not points or len(points) > MAX_POINTS: continue
-                safe = {'type':'stroke','user':nick,'color':str(data.get('color','#24202d'))[:20], 'size':max(1,min(40,float(data.get('size',4)))), 'tool':'eraser' if data.get('tool')=='eraser' else 'pen', 'points':[]}
+                safe = {'type':'stroke','user':nick,'color':str(data.get('color','#24202d'))[:20], 'size':max(1,min(40,float(data.get('size',4)))), 'tool':'eraser' if data.get('tool')=='eraser' else 'pen', 'brush': data.get('brush') if data.get('brush') in {'round','pencil','marker','highlighter','spray'} else 'round', 'points':[]}
                 valid = True
                 for p in points:
                     if not isinstance(p, dict): valid=False; break
