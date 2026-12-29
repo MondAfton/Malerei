@@ -1,159 +1,168 @@
 from __future__ import annotations
 import asyncio, secrets, string, time
-from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Any
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(title='Malerei Realtime API', version='3.1.0')
+app = FastAPI(title='Malerei Realtime API', version='4.0.0')
 app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=False, allow_methods=['GET','POST','OPTIONS'], allow_headers=['*'])
-
-ROOM_TTL = 6 * 60 * 60
-MAX_ROOMS = 250
-MAX_PEOPLE = 12
-MAX_NAME = 24
-MAX_ROOM_NAME = 36
-MAX_POINTS = 500
-rooms: dict[str, 'Room'] = {}
+ROOM_TTL=6*60*60; MAX_ROOMS=250; MAX_PEOPLE=12; MAX_NAME=24; MAX_ROOM_NAME=36; MAX_EVENTS=3000; MAX_IMAGE_CHARS=5_500_000
+rooms: dict[str,'Room']={}
 
 @dataclass
 class Room:
-    id: str
-    code: str
-    name: str
-    public: bool
-    created: float = field(default_factory=time.time)
-    clients: dict[WebSocket, str] = field(default_factory=dict)
-    history: list[dict[str, Any]] = field(default_factory=list)
-    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    id:str; code:str; name:str; public:bool; created:float=field(default_factory=time.time)
+    clients:dict[WebSocket,dict[str,str]]=field(default_factory=dict)
+    layers:list[dict[str,Any]]=field(default_factory=list)
+    events:list[dict[str,Any]]=field(default_factory=list)
+    lock:asyncio.Lock=field(default_factory=asyncio.Lock)
+    def public_info(self): return {'id':self.id,'name':self.name,'people':len(self.clients),'capacity':MAX_PEOPLE,'created':int(self.created)}
 
-    def public_info(self):
-        return {'id': self.id, 'name': self.name, 'people': len(self.clients), 'capacity': MAX_PEOPLE, 'created': int(self.created)}
-
-
-def clean_text(value: str, limit: int, fallback: str) -> str:
-    value = ''.join(ch for ch in value.strip() if ch.isprintable())
+def clean_text(value:str,limit:int,fallback:str)->str:
+    value=''.join(ch for ch in str(value).strip() if ch.isprintable())
     return value[:limit] or fallback
 
-
 def cleanup():
-    now = time.time()
-    for rid, room in list(rooms.items()):
-        if not room.clients and now - room.created > ROOM_TTL:
-            rooms.pop(rid, None)
-
+    now=time.time()
+    for rid,r in list(rooms.items()):
+        if not r.clients and now-r.created>ROOM_TTL: rooms.pop(rid,None)
 
 class CreateRoom(BaseModel):
-    nickname: str = Field(min_length=1, max_length=MAX_NAME)
-    name: str = Field(min_length=1, max_length=MAX_ROOM_NAME)
-    public: bool = True
-
-class JoinRoom(BaseModel):
-    code: str = Field(min_length=4, max_length=12)
+    nickname:str=Field(min_length=1,max_length=MAX_NAME)
+    name:str=Field(min_length=1,max_length=MAX_ROOM_NAME)
+    public:bool=True
+class JoinRoom(BaseModel): code:str=Field(min_length=4,max_length=12)
 
 @app.get('/')
-async def root():
-    return {'status': 'ok', 'app': 'Malerei', 'version': '3.0.0'}
-
+async def root(): return {'status':'ok','app':'Malerei','version':'4.0.0'}
 @app.get('/health')
-async def health():
-    return {'status': 'ok', 'rooms': len(rooms)}
-
+async def health(): return {'status':'ok','version':'4.0.0','rooms':len(rooms)}
 @app.get('/api/rooms')
 async def list_rooms():
-    cleanup()
-    return {'rooms': [r.public_info() for r in rooms.values() if r.public]}
-
+    cleanup(); return {'rooms':[r.public_info() for r in rooms.values() if r.public]}
 @app.post('/api/rooms')
-async def create_room(data: CreateRoom):
+async def create_room(data:CreateRoom):
     cleanup()
-    if len(rooms) >= MAX_ROOMS:
-        raise HTTPException(503, '目前房間數量已滿，請稍後再試。')
-    rid = secrets.token_urlsafe(9).replace('-', '').replace('_', '')[:12]
-    alphabet = string.ascii_uppercase + string.digits
-    code = ''.join(secrets.choice(alphabet) for _ in range(8))
-    room = Room(id=rid, code=code, name=clean_text(data.name, MAX_ROOM_NAME, '未命名房間'), public=data.public)
-    rooms[rid] = room
-    return {'room_id': rid, 'code': code, 'name': room.name, 'public': room.public}
-
+    if len(rooms)>=MAX_ROOMS: raise HTTPException(503,'目前房間數量已滿，請稍後再試。')
+    rid=secrets.token_urlsafe(9).replace('-','').replace('_','')[:12]
+    code=''.join(secrets.choice(string.ascii_uppercase+string.digits) for _ in range(8))
+    room=Room(rid,code,clean_text(data.name,MAX_ROOM_NAME,'未命名房間'),data.public)
+    rooms[rid]=room
+    return {'room_id':rid,'code':code,'name':room.name,'public':room.public}
 @app.post('/api/rooms/{room_id}/public-join')
-async def public_join(room_id: str):
-    room = rooms.get(room_id)
-    if not room or not room.public:
-        raise HTTPException(404, '找不到公開房間。')
-    if len(room.clients) >= MAX_PEOPLE:
-        raise HTTPException(409, '房間目前已滿。')
-    return {'room_id': room.id, 'code': room.code, 'name': room.name, 'public': True}
-
+async def public_join(room_id:str):
+    r=rooms.get(room_id)
+    if not r or not r.public: raise HTTPException(404,'找不到公開房間。')
+    if len(r.clients)>=MAX_PEOPLE: raise HTTPException(409,'房間目前已滿。')
+    return {'room_id':r.id,'code':r.code,'name':r.name,'public':True}
 @app.post('/api/rooms/join')
-async def join_by_code(data: JoinRoom):
-    code = data.code.strip().upper()
-    for room in rooms.values():
-        if secrets.compare_digest(room.code, code):
-            return {'room_id': room.id, 'code': room.code, 'name': room.name, 'public': room.public}
-    raise HTTPException(404, '找不到這個邀請碼，房間可能已關閉。')
+async def join_by_code(data:JoinRoom):
+    code=data.code.strip().upper()
+    for r in rooms.values():
+        if secrets.compare_digest(r.code,code): return {'room_id':r.id,'code':r.code,'name':r.name,'public':r.public}
+    raise HTTPException(404,'找不到這個邀請碼，房間可能已關閉。')
 
-async def broadcast(room: Room, payload: dict, exclude: WebSocket | None = None):
-    dead = []
-    for ws in list(room.clients):
-        if ws is exclude: continue
-        try: await ws.send_json(payload)
-        except Exception: dead.append(ws)
-    for ws in dead: room.clients.pop(ws, None)
+async def send_event(room:Room,event:dict[str,Any],exclude:WebSocket|None=None,owner_only:str|None=None):
+    dead=[]
+    for sock,meta in list(room.clients.items()):
+        if sock is exclude: continue
+        if owner_only and meta['client_id']!=owner_only: continue
+        try: await sock.send_json(event)
+        except Exception: dead.append(sock)
+    for sock in dead: room.clients.pop(sock,None)
+
+def public_layer(layer:dict[str,Any],client_id:str):
+    if layer.get('scope')=='personal' and layer.get('owner')!=client_id: return None
+    return layer
 
 @app.websocket('/ws/{room_id}')
-async def websocket_room(ws: WebSocket, room_id: str, code: str, nickname: str):
-    room = rooms.get(room_id)
-    if not room or not secrets.compare_digest(room.code, code.strip().upper()):
-        await ws.close(code=4404, reason='Room not found')
-        return
-    nick = clean_text(nickname, MAX_NAME, '訪客')
+async def websocket_room(ws:WebSocket,room_id:str,code:str,nickname:str,client_id:str):
+    room=rooms.get(room_id)
+    if not room or not secrets.compare_digest(room.code,code.strip().upper()):
+        await ws.close(code=4404,reason='Room not found'); return
+    nick=clean_text(nickname,MAX_NAME,'訪客'); cid=clean_text(client_id,80,'guest')
     await ws.accept()
     async with room.lock:
-        if len(room.clients) >= MAX_PEOPLE:
-            await ws.send_json({'type':'error','message':f'房間已滿（最多 {MAX_PEOPLE} 人）。'})
-            await ws.close(code=4429)
-            return
-        room.clients[ws] = nick
-        await ws.send_json({'type':'init','history':room.history,'users':list(room.clients.values()),'room':room.public_info()})
-        await broadcast(room, {'type':'users','users':list(room.clients.values())}, exclude=ws)
+        if len(room.clients)>=MAX_PEOPLE:
+            await ws.send_json({'type':'error','message':f'房間已滿（最多 {MAX_PEOPLE} 人）。'}); await ws.close(code=4429); return
+        room.clients[ws]={'nickname':nick,'client_id':cid}
+        visible=[x for x in room.layers if public_layer(x,cid) is not None]
+        await ws.send_json({'type':'init','layers':visible,'users':[x['nickname'] for x in room.clients.values()],'room':room.public_info()})
+        await send_event(room,{'type':'users','users':[x['nickname'] for x in room.clients.values()]},exclude=ws)
     try:
         while True:
-            data = await ws.receive_json()
-            kind = data.get('type')
-            if kind == 'stroke':
-                points = data.get('points', [])
-                if not isinstance(points, list) or not points or len(points) > MAX_POINTS: continue
-                safe = {'type':'stroke','user':nick,'color':str(data.get('color','#24202d'))[:20], 'size':max(1,min(40,float(data.get('size',4)))), 'tool':'eraser' if data.get('tool')=='eraser' else 'pen', 'brush': data.get('brush') if data.get('brush') in {'round','pencil','marker','highlighter','spray'} else 'round', 'points':[]}
-                valid = True
-                for p in points:
-                    if not isinstance(p, dict): valid=False; break
-                    try: x=float(p['x']); y=float(p['y'])
-                    except (KeyError,TypeError,ValueError): valid=False; break
-                    if not (0 <= x <= 1 and 0 <= y <= 1): valid=False; break
+            data=await ws.receive_json(); kind=data.get('type')
+            if not isinstance(data,dict): continue
+            if kind=='layer_add':
+                raw=data.get('layer')
+                if not isinstance(raw,dict): continue
+                scope='personal' if raw.get('scope')=='personal' else 'shared'
+                layer={'id':clean_text(raw.get('id',''),80,''),'name':clean_text(raw.get('name',''),40,'圖層'),'scope':scope,'owner':cid if scope=='personal' else 'shared','opacity':1.0,'blend':'source-over','visible':True,'alphaLock':False,'locked':False,'x':0,'y':0,'scale':1,'rotation':0,'flipX':1,'flipY':1,'data':None}
+                if not layer['id'] or any(x['id']==layer['id'] for x in room.layers): continue
+                room.layers.append(layer); event={'type':'layer_add','layer':layer}
+                await send_event(room,event,owner_only=cid if scope=='personal' else None)
+            elif kind=='layer_update':
+                lid=str(data.get('layer_id','')); patch=data.get('patch')
+                layer=next((x for x in room.layers if x['id']==lid),None)
+                if not layer or not isinstance(patch,dict): continue
+                if layer['scope']=='personal' and layer['owner']!=cid: continue
+                allowed={'name','opacity','blend','visible','alphaLock','locked','x','y','scale','rotation','flipX','flipY'}
+                clean={k:v for k,v in patch.items() if k in allowed}
+                if 'name' in clean: clean['name']=clean_text(clean['name'],40,'圖層')
+                if 'opacity' in clean: clean['opacity']=max(0,min(1,float(clean['opacity'])))
+                if 'blend' in clean and clean['blend'] not in {'source-over','multiply','screen','overlay','darken','lighten','color-dodge','soft-light','difference'}: clean['blend']='source-over'
+                for k,lo,hi in [('x',-100,100),('y',-100,100),('scale',.1,3),('rotation',-180,180)]:
+                    if k in clean: clean[k]=max(lo,min(hi,float(clean[k])))
+                for k in ('visible','alphaLock','locked'):
+                    if k in clean: clean[k]=bool(clean[k])
+                for k in ('flipX','flipY'):
+                    if k in clean: clean[k]=-1 if float(clean[k])<0 else 1
+                layer.update(clean); await send_event(room,{'type':'layer_update','layer_id':lid,'patch':clean},owner_only=layer['owner'] if layer['scope']=='personal' else None)
+            elif kind=='layer_delete':
+                lid=str(data.get('layer_id','')); layer=next((x for x in room.layers if x['id']==lid),None)
+                if not layer or (layer['scope']=='personal' and layer['owner']!=cid): continue
+                room.layers.remove(layer); await send_event(room,{'type':'layer_delete','layer_id':lid},owner_only=layer['owner'] if layer['scope']=='personal' else None)
+            elif kind=='layer_order':
+                order=data.get('order',[])
+                if not isinstance(order,list): continue
+                # Reorder only the caller's personal layers and shared layers; preserve other users' private stacks.
+                movable=[x for x in room.layers if x['scope']=='shared' or x['owner']==cid]
+                byid={x['id']:x for x in movable}; arranged=[byid[x] for x in order if x in byid]
+                arranged += [x for x in movable if x['id'] not in {z['id'] for z in arranged}]
+                other=[x for x in room.layers if x not in movable]
+                room.layers=other+arranged
+                event={'type':'layer_order','order':[x['id'] for x in arranged]}
+                await send_event(room,event)
+            elif kind=='stroke':
+                lid=str(data.get('layer_id','')); layer=next((x for x in room.layers if x['id']==lid),None)
+                if not layer or layer.get('locked') or (layer['scope']=='personal' and layer['owner']!=cid): continue
+                points=data.get('points',[])
+                if not isinstance(points,list) or not points or len(points)>500: continue
+                safe={'type':'stroke','layer_id':lid,'user':nick,'color':str(data.get('color','#24202d'))[:20],'size':max(1,min(40,float(data.get('size',4)))),'tool':'eraser' if data.get('tool')=='eraser' else 'pen','brush':data.get('brush') if data.get('brush') in {'round','pencil','marker','highlighter','spray'} else 'round','points':[]}
+                valid=True
+                for pt in points:
+                    try: x=float(pt['x']); y=float(pt['y'])
+                    except (TypeError,KeyError,ValueError): valid=False; break
+                    if not 0<=x<=1 or not 0<=y<=1: valid=False; break
                     safe['points'].append({'x':x,'y':y})
                 if not valid: continue
-                room.history.append(safe)
-                if len(room.history) > 3000: room.history = room.history[-2500:]
-                await broadcast(room, safe)
-            elif kind == 'clear':
-                room.history.clear()
-                await broadcast(room, {'type':'clear','user':nick})
-            elif kind == 'undo':
-                for i in range(len(room.history)-1, -1, -1):
-                    if room.history[i].get('user') == nick:
-                        room.history.pop(i); break
-                await broadcast(room, {'type':'redraw','history':room.history})
-            elif kind == 'ping':
-                await ws.send_json({'type':'pong'})
-    except WebSocketDisconnect:
-        pass
-    except Exception:
-        pass
+                room.events.append(safe)
+                await send_event(room,safe,owner_only=layer['owner'] if layer['scope']=='personal' else None)
+            elif kind=='layer_snapshot':
+                lid=str(data.get('layer_id','')); raw=data.get('data',''); layer=next((x for x in room.layers if x['id']==lid),None)
+                if not layer or (layer['scope']=='personal' and layer['owner']!=cid): continue
+                if not isinstance(raw,str) or len(raw)>MAX_IMAGE_CHARS or not raw.startswith('data:image/png;base64,'): continue
+                layer['data']=raw; await send_event(room,{'type':'layer_snapshot','layer_id':lid,'data':raw},owner_only=layer['owner'] if layer['scope']=='personal' else None)
+            elif kind=='clear_layer':
+                lid=str(data.get('layer_id','')); layer=next((x for x in room.layers if x['id']==lid),None)
+                if not layer or layer.get('locked') or (layer['scope']=='personal' and layer['owner']!=cid): continue
+                layer['data']=None; await send_event(room,{'type':'clear_layer','layer_id':lid},owner_only=layer['owner'] if layer['scope']=='personal' else None)
+            elif kind=='ping': await ws.send_json({'type':'pong'})
+    except WebSocketDisconnect: pass
+    except Exception: pass
     finally:
         async with room.lock:
-            room.clients.pop(ws, None)
-            await broadcast(room, {'type':'users','users':list(room.clients.values())})
-
+            room.clients.pop(ws,None)
+            await send_event(room,{'type':'users','users':[x['nickname'] for x in room.clients.values()]})
